@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Loups-Garous de Thiercelieux</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ══ VARIABLES ══════════════════════════════════════════════ */
+:root{
+  --ink:#06040a;
+  --blood:#8a1010; --blood2:#b01818;
+  --gold:#9a7820; --gold2:#c49a28; --gold3:#e8c040;
+  --silver:#706860; --silver2:#a09080;
+  --parch:#c8b888; --parch2:#ddd0a8;
+  --glow-g:rgba(196,154,40,.18); --glow-b:rgba(176,24,24,.2);
+  /* thème — surchargé par .theme-night / .theme-day */
+  --theme-border:rgba(80,50,200,.35);
+  --theme-txt:#a090d8;
+}
+body.theme-night{
+  --theme-border:rgba(80,50,200,.35);
+  --theme-txt:#a090d8;
+}
+body.theme-day{
+  --theme-border:rgba(200,150,40,.5);
+  --theme-txt:#e8b84a;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'IM Fell English',serif;
+  background:#06040a;
+  color:var(--parch);
+  min-height:100vh;
+  overflow:hidden;
+  transition:background 2s ease;
+}
+body.theme-night{ background:#04020e; }
+body.theme-day  { background:#1c1206; }
+
+/* grain */
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.7;mix-blend-mode:overlay;}
+
+/* lueur de fond */
+body.theme-night::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(40,20,120,.15),transparent 70%);transition:all 2s;}
+body.theme-day::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 100% 50% at 50% -5%,rgba(220,150,30,.3),transparent 65%),
+             radial-gradient(ellipse 100% 25% at 50% 105%,rgba(100,55,5,.2),transparent 60%);transition:all 2s;}
+
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;transition:opacity 2s;}
+body.theme-night #stars{opacity:1;}
+body.theme-day   #stars{opacity:.05;}
+
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 35%,rgba(0,0,0,.75) 100%);
+  transition:opacity 2s;}
+body.theme-day .vignette{opacity:.35;}
+
+/* ── LUNE / SOLEIL ───────────────────────────────────────── */
+.moon,.sun{position:fixed;top:42px;right:85px;z-index:3;pointer-events:none;transition:opacity 2s, transform 2s;}
+.moon{animation:moonBreath 6s ease-in-out infinite;}
+body.theme-night .moon{opacity:1;}
+body.theme-day   .moon{opacity:0;transform:translateY(-50px);}
+@keyframes moonBreath{0%,100%{filter:drop-shadow(0 0 18px rgba(232,224,160,.35))}50%{filter:drop-shadow(0 0 38px rgba(232,224,160,.6))}}
+body.theme-night .sun{opacity:0;transform:translateY(-50px);}
+body.theme-day   .sun{opacity:1;animation:sunBreath 5s ease-in-out infinite;}
+@keyframes sunBreath{0%,100%{filter:drop-shadow(0 0 24px rgba(220,150,30,.55))}50%{filter:drop-shadow(0 0 50px rgba(220,150,30,.95))}}
+
+/* forêt */
+.forest{position:fixed;bottom:0;left:0;width:100%;z-index:3;pointer-events:none;transition:opacity 2s;}
+body.theme-day .forest{opacity:.45;}
+
+/* ══ BOUTONS & INPUTS ════════════════════════════════════ */
+.btn{width:100%;padding:.95rem 1.4rem;border:none;font-family:'IM Fell English',serif;font-size:1.05rem;font-style:italic;cursor:pointer;transition:all .3s;letter-spacing:.5px;}
+.btn-scroll{background:linear-gradient(160deg,rgba(22,16,8,.97),rgba(12,9,4,.99));color:var(--gold2);border:1px solid rgba(154,120,32,.35);}
+.btn-scroll:hover{background:linear-gradient(160deg,rgba(35,26,10,.98),rgba(20,14,6,.99));border-color:var(--gold2);box-shadow:0 0 18px var(--glow-g);}
+.btn-crimson{background:linear-gradient(160deg,rgba(30,4,4,.97),rgba(18,3,3,.99));color:#e09898;border:1px solid rgba(138,16,16,.45);}
+.btn-crimson:hover{background:linear-gradient(160deg,rgba(55,8,8,.98),rgba(35,5,5,.99));border-color:var(--blood2);box-shadow:0 0 18px var(--glow-b);}
+.btn-verdant{background:linear-gradient(160deg,rgba(4,20,10,.97),rgba(3,12,6,.99));color:#90d8a0;border:1px solid rgba(20,80,40,.45);margin-top:.5rem;}
+.btn-verdant:hover{background:linear-gradient(160deg,rgba(6,32,15,.98),rgba(4,20,10,.99));border-color:#206040;}
+.btn-ghost{background:transparent;color:var(--silver2);border:1px solid rgba(112,104,96,.3);font-style:normal;margin-top:.75rem;}
+.btn-ghost:hover{background:rgba(112,104,96,.07);border-color:var(--silver2);}
+.btn-copy{background:transparent;color:var(--gold);border:1px solid rgba(154,120,32,.35);font-style:normal;margin-top:.5rem;font-size:.85rem;padding:.55rem;letter-spacing:1px;}
+.btn-copy:hover{background:rgba(154,120,32,.08);border-color:var(--gold2);}
+.btn-copy.copied{color:#90d898;border-color:rgba(20,120,50,.5);}
+
+input[type=text]{width:100%;padding:.85rem 1rem;background:rgba(4,3,2,.85);border:none;border-bottom:1px solid rgba(154,120,32,.28);color:var(--parch2);font-family:'IM Fell English',serif;font-size:1.1rem;margin-bottom:.95rem;outline:none;transition:all .3s;letter-spacing:.3px;}
+input[type=text]:focus{border-bottom-color:var(--gold2);box-shadow:0 2px 0 rgba(154,120,32,.1);}
+input[type=text]::placeholder{color:var(--silver);font-style:italic;}
+
+/* ══ LOBBY ════════════════════════════════════════════════ */
+#screen-lobby{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;}
+.sigil{animation:sigilPulse 5s ease-in-out infinite;margin-bottom:1rem;}
+@keyframes sigilPulse{0%,100%{filter:drop-shadow(0 0 12px rgba(138,16,16,.5))}50%{filter:drop-shadow(0 0 28px rgba(176,24,24,.85))}}
+.game-title{font-family:'UnifrakturMaguntia',cursive;font-size:3rem;color:var(--gold2);letter-spacing:2px;text-shadow:0 0 30px rgba(196,154,40,.4);line-height:1.1;text-align:center;}
+.game-subtitle{font-size:.95rem;color:var(--silver);font-style:italic;letter-spacing:4px;text-align:center;margin-top:.2rem;margin-bottom:2.5rem;}
+.lobby-card{background:linear-gradient(160deg,rgba(16,11,5,.98),rgba(9,6,3,.99));border:1px solid rgba(154,120,32,.22);padding:2.2rem 2.4rem;width:380px;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.95);}
+.lobby-card::before{content:'';position:absolute;top:7px;left:7px;right:7px;bottom:7px;border:1px solid rgba(154,120,32,.07);pointer-events:none;}
+.crn{position:absolute;width:14px;height:14px;border-color:var(--gold);border-style:solid;opacity:.5;}
+.crn-tl{top:3px;left:3px;border-width:1px 0 0 1px}.crn-tr{top:3px;right:3px;border-width:1px 1px 0 0}
+.crn-bl{bottom:3px;left:3px;border-width:0 0 1px 1px}.crn-br{bottom:3px;right:3px;border-width:0 1px 1px 0}
+.card-hed{font-family:'Cinzel Decorative',serif;font-size:.72rem;letter-spacing:3px;color:var(--gold);text-align:center;margin-bottom:1.5rem;opacity:.85;}
+.orn{display:flex;align-items:center;gap:.7rem;margin:.95rem 0;color:var(--silver);font-size:.78rem;letter-spacing:2px;}
+.orn::before,.orn::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(154,120,32,.35),transparent);}
+
+/* ══ WAITING ════════════════════════════════════════════════ */
+#screen-waiting{display:none;position:relative;z-index:10;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;text-align:center;}
+.code-lbl{font-size:.78rem;letter-spacing:4px;color:var(--silver);text-transform:uppercase;font-style:italic;margin-bottom:.35rem;}
+.code-disp{font-family:'Cinzel Decorative',serif;font-size:3.4rem;color:var(--gold3);letter-spacing:10px;text-shadow:0 0 40px rgba(232,192,64,.5);border:1px solid rgba(154,120,32,.3);padding:.3rem 1.6rem;background:rgba(4,3,1,.85);animation:codeGlow 2.5s ease-in-out infinite;margin:.4rem 0 .3rem;}
+@keyframes codeGlow{0%,100%{text-shadow:0 0 28px rgba(232,192,64,.4)}50%{text-shadow:0 0 55px rgba(232,192,64,.85)}}
+.code-hint{font-size:.92rem;color:var(--silver);font-style:italic;margin-bottom:.5rem;}
+.players-wait{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;max-width:560px;margin-bottom:1.8rem;}
+.ptag{display:flex;align-items:center;gap:.5rem;padding:.42rem .95rem;background:rgba(16,11,5,.92);border:1px solid rgba(154,120,32,.2);font-size:.96rem;font-style:italic;animation:tagIn .4s ease both;}
+@keyframes tagIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.ptag-rune{width:7px;height:7px;background:var(--gold2);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);}
+
+/* ══ GAME LAYOUT ════════════════════════════════════════════ */
+#screen-game{display:none;height:100vh;grid-template-columns:225px 1fr 270px;position:relative;z-index:10;}
+
+/* LEFT */
+.pleft{background:linear-gradient(180deg,rgba(8,5,2,.99),rgba(5,3,1,.99));border-right:1px solid var(--theme-border);display:flex;flex-direction:column;transition:border-color 2s;z-index:20;}
+.phead{padding:.9rem 1rem .7rem;border-bottom:1px solid rgba(154,120,32,.08);display:flex;align-items:center;gap:.5rem;}
+.plbl{font-family:'Cinzel Decorative',serif;font-size:.65rem;letter-spacing:2px;color:var(--gold);opacity:.7;text-transform:uppercase;}
+.pscroll{flex:1;overflow-y:auto;padding:.55rem;}
+.pscroll::-webkit-scrollbar{width:2px;}
+.pscroll::-webkit-scrollbar-thumb{background:rgba(154,120,32,.18);}
+
+.pi{display:flex;align-items:center;gap:.7rem;padding:.6rem .75rem;cursor:pointer;transition:all .2s;margin-bottom:.22rem;border-left:2px solid transparent;}
+.pi:hover{background:rgba(154,120,32,.05);border-left-color:rgba(154,120,32,.25);}
+.pi.selected{background:rgba(138,16,16,.12);border-left-color:var(--blood2);}
+.pi.dead{opacity:.22;pointer-events:none;}
+.pav{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-family:'Cinzel Decorative',serif;font-size:.9rem;flex-shrink:0;border:1px solid;}
+.av0{border-color:#4c1d95;color:#a080e0;background:rgba(76,29,149,.12);}
+.av1{border-color:#7f1d1d;color:#e08080;background:rgba(127,29,29,.12);}
+.av2{border-color:#0c4a6e;color:#80b8e0;background:rgba(12,74,110,.12);}
+.av3{border-color:#064e3b;color:#80d0a0;background:rgba(6,78,59,.12);}
+.av4{border-color:#78350f;color:#e0a870;background:rgba(120,53,15,.12);}
+.av5{border-color:#831843;color:#e080a8;background:rgba(131,24,67,.12);}
+.av6{border-color:#1e3a8a;color:#8098e0;background:rgba(30,58,138,.12);}
+.av7{border-color:#134e4a;color:#80c8c0;background:rgba(19,78,74,.12);}
+.pi-info{flex:1;min-width:0;}
+.pi-name{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--parch);}
+.pi-st{font-size:.74rem;color:var(--silver);font-style:italic;}
+.skull-ico{opacity:.4;flex-shrink:0;}
+
+/* CENTER */
+.pcenter{display:flex;flex-direction:column;background:transparent;position:relative;overflow:hidden;}
+
+.phase-bar{padding:.65rem 1.1rem;display:flex;align-items:center;gap:.75rem;border-bottom:1px solid var(--theme-border);flex-shrink:0;position:relative;overflow:hidden;transition:background 2s,border-color 2s;z-index:15;}
+.phase-bar::before{content:'';position:absolute;bottom:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,var(--theme-txt),transparent);opacity:.4;}
+body.theme-night .phase-bar{background:linear-gradient(90deg,rgba(20,8,40,.9),rgba(8,4,20,.7));}
+body.theme-day   .phase-bar{background:linear-gradient(90deg,rgba(35,18,4,.95),rgba(18,10,2,.75));}
+.ph-ico{width:26px;height:26px;flex-shrink:0;}
+.ph-title{font-family:'Cinzel Decorative',serif;font-size:.82rem;letter-spacing:1.5px;color:var(--theme-txt);transition:color 2s;}
+.ph-sub{font-size:.78rem;color:var(--silver);font-style:italic;}
+.rules-btn{margin-left:auto;background:transparent;border:1px solid rgba(154,120,32,.22);color:var(--silver2);font-family:'IM Fell English',serif;font-size:.78rem;padding:.3rem .7rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.rules-btn:hover{border-color:var(--gold);color:var(--gold2);}
+
+.village-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:1.2rem;}
+
+/* Cartes joueurs */
+#player-cards{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center;max-width:100%;z-index:5;position:relative;}
+
+.pcard{width:86px;cursor:pointer;transition:transform .2s,filter .2s;position:relative;perspective:700px;}
+.pcard:hover:not(.dead){transform:translateY(-5px);}
+.pcard.dead{opacity:.32;cursor:default;filter:grayscale(.8);}
+.pcard-flip{width:100%;position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.4,0,.2,1);height:116px;}
+.pcard.revealed .pcard-flip{transform:rotateY(180deg);}
+
+.pcard-front,.pcard-back{position:absolute;inset:0;backface-visibility:hidden;border:1px solid rgba(154,120,32,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.55rem .35rem;gap:.35rem;}
+.pcard-front{background:linear-gradient(160deg,rgba(16,10,4,.97),rgba(8,5,2,.99));}
+.pcard-front::before{content:'';position:absolute;inset:5px;border:1px solid rgba(154,120,32,.09);background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(154,120,32,.025) 4px,rgba(154,120,32,.025) 5px);}
+.pcard-back{background:linear-gradient(160deg,rgba(8,4,18,.97),rgba(4,2,12,.99));transform:rotateY(180deg);border-color:rgba(154,120,32,.55);}
+.pcard.dead .pcard-back{background:linear-gradient(160deg,rgba(20,4,4,.97),rgba(10,2,2,.99));}
+
+.q-mark{font-family:'Cinzel Decorative',serif;font-size:2rem;color:rgba(154,120,32,.22);position:relative;z-index:1;}
+.pcard-name{font-size:.66rem;text-align:center;color:var(--parch2);font-family:'Cinzel Decorative',serif;letter-spacing:.4px;line-height:1.2;position:relative;z-index:1;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px;}
+.pcard-name.me{color:var(--gold2);}
+.pcard-back .role-ico{opacity:.9;}
+.pcard-back .role-name{font-size:.55rem;font-family:'Cinzel Decorative',serif;color:var(--gold);text-align:center;letter-spacing:.3px;}
+
+.pcard.selected{outline:2px solid var(--blood2);outline-offset:2px;}
+.pcard.selected::after{content:'▼';position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);color:var(--blood2);font-size:.6rem;}
+
+/* CHAT */
+.chat-bar{flex-shrink:0;padding:.65rem .95rem;border-top:1px solid var(--theme-border);display:flex;gap:.5rem;background:rgba(5,3,1,.97);transition:border-color 2s;z-index:15;}
+.chat-bar input{flex:1;margin:0;font-size:.95rem;padding:.6rem .85rem;}
+.chat-bar .btn{width:auto;padding:.6rem 1rem;font-size:.82rem;margin:0;font-style:normal;}
+
+/* RIGHT */
+.pright{background:linear-gradient(180deg,rgba(8,5,2,.99),rgba(5,3,1,.99));border-left:1px solid var(--theme-border);display:flex;flex-direction:column;overflow-y:auto;transition:border-color 2s;z-index:20;}
+.pright::-webkit-scrollbar{width:2px;}
+.pright::-webkit-scrollbar-thumb{background:rgba(154,120,32,.18);}
+.act-sec{padding:.9rem 1rem;flex:1;}
+.act-sec .plbl{display:block;margin-bottom:.8rem;}
+.acard{background:rgba(9,6,2,.96);border:1px solid rgba(138,16,16,.38);padding:1.1rem;margin-bottom:.65rem;position:relative;}
+.acard::before{content:'';position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--blood2),transparent);}
+.acard h4{font-family:'Cinzel Decorative',serif;font-size:.7rem;color:#c88080;letter-spacing:.5px;margin-bottom:.55rem;}
+.acard p{font-size:.9rem;color:var(--silver2);font-style:italic;margin-bottom:.65rem;line-height:1.55;}
+.acard .btn{font-size:.84rem;padding:.58rem;margin-bottom:.38rem;}
+.acard.vc{border-color:rgba(154,120,32,.38);}
+.acard.vc::before{background:linear-gradient(90deg,transparent,var(--gold2),transparent);}
+.acard.vc h4{color:var(--gold2);}
+.no-act{color:var(--silver);font-size:.9rem;font-style:italic;text-align:center;padding:1rem 0;line-height:1.75;}
+
+/* ══ POPUPS — HAUT DROITE ══════════════════════════════════ */
+#popup-stack{position:fixed;top:14px;right:14px;width:310px;display:flex;flex-direction:column;gap:.48rem;z-index:1100;pointer-events:none;}
+.pm{padding:.82rem 1.05rem;font-size:.93rem;line-height:1.6;pointer-events:auto;position:relative;animation:pmIn .4s cubic-bezier(.34,1.25,.64,1) both;}
+.pm::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:currentColor;opacity:.4;}
+@keyframes pmIn{0%{opacity:0;transform:translateX(30px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes pmOut{0%{opacity:1}100%{opacity:0;transform:translateX(20px)}}
+.pm.leaving{animation:pmOut .3s ease forwards;}
+.pm.narrator{background:rgba(12,8,3,.97);border:1px solid rgba(154,120,32,.4);color:var(--parch2);font-style:italic;}
+.pm.narrator::before{background:var(--gold2);}
+.pm.narrator .nar-tag{display:block;font-family:'Cinzel Decorative',serif;font-size:.58rem;letter-spacing:3px;color:var(--gold);opacity:.75;margin-bottom:.28rem;font-style:normal;text-transform:uppercase;}
+.pm.t-wolf{background:rgba(22,3,3,.97);border:1px solid rgba(140,20,20,.5);color:#e08888;}
+.pm.t-wolf::before{background:#b01818;}
+.pm.t-seer{background:rgba(2,5,22,.97);border:1px solid rgba(30,60,160,.5);color:#88b0e8;}
+.pm.t-seer::before{background:#4060c0;}
+.pm.t-private{background:rgba(2,14,6,.97);border:1px solid rgba(18,80,35,.5);color:#88d098;}
+.pm.t-private::before{background:#186030;}
+.pm.t-reveal{background:rgba(16,10,2,.98);border:1px solid rgba(154,120,32,.55);color:var(--gold2);font-family:'Cinzel Decorative',serif;font-size:.86rem;}
+.pm.t-reveal::before{background:var(--gold3);}
+.pm.t-chat{background:rgba(8,6,3,.96);border:1px solid rgba(80,60,20,.3);color:var(--parch2);font-style:normal;}
+.pm.t-chat::before{background:rgba(154,120,32,.4);}
+.pm.t-victory{background:linear-gradient(135deg,rgba(20,14,2,.99),rgba(25,4,4,.99));border:2px solid rgba(154,120,32,.6);color:var(--gold3);font-family:'Cinzel Decorative',serif;font-size:.95rem;letter-spacing:1.5px;padding:1.1rem 1.3rem;}
+.pm.t-victory::before{display:none;}
+
+/* ══ CARTE DE RÔLE ══════════════════════════════════════════ */
+#rcw{position:fixed;bottom:72px;left:235px;width:185px;z-index:200;transform:translateY(130%);opacity:0;transition:transform .8s cubic-bezier(.34,1.1,.64,1),opacity .5s;pointer-events:none;}
+#rcw.visible{transform:translateY(0);opacity:1;pointer-events:auto;}
+#rcw.hid{transform:translateY(130%);opacity:0;pointer-events:none;}
+.rci{background:linear-gradient(160deg,rgba(15,10,4,.99),rgba(9,6,2,.99));border:1px solid rgba(154,120,32,.42);padding:1.1rem 1rem;text-align:center;box-shadow:0 12px 45px rgba(0,0,0,.97);position:relative;}
+.rci::before{content:'';position:absolute;top:0;left:18%;right:18%;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);}
+.rcrn{position:absolute;width:10px;height:10px;border-color:var(--gold);border-style:solid;opacity:.45;}
+.rctlc{top:4px;left:4px;border-width:1px 0 0 1px}.rctrc{top:4px;right:4px;border-width:1px 1px 0 0}
+.rcblc{bottom:4px;left:4px;border-width:0 0 1px 1px}.rcbrc{bottom:4px;right:4px;border-width:0 1px 1px 0}
+.rc-x{position:absolute;top:-8px;right:-8px;width:20px;height:20px;background:rgba(9,6,2,.99);border:1px solid rgba(154,120,32,.38);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.55rem;cursor:pointer;color:var(--silver2);}
+.rc-x:hover{color:var(--gold);}
+.rc-ico{margin:0 auto .45rem;animation:rcf 4s ease-in-out infinite;display:block;}
+@keyframes rcf{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.rc-lbl{font-family:'Cinzel Decorative',serif;font-size:.56rem;letter-spacing:3px;color:var(--silver);margin-bottom:.18rem;text-transform:uppercase;}
+.rc-name{font-family:'Cinzel Decorative',serif;font-size:.88rem;color:var(--gold2);}
+.rc-flav{font-size:.76rem;color:var(--silver2);font-style:italic;margin-top:.28rem;line-height:1.35;}
+.rc-lov{display:inline-block;margin-top:.45rem;padding:.12rem .5rem;border:1px solid rgba(160,20,70,.45);font-size:.72rem;color:#d880a8;background:rgba(100,10,40,.18);}
+#rmb{position:fixed;bottom:16px;left:235px;background:rgba(9,6,2,.99);border:1px solid rgba(154,120,32,.38);width:46px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:199;box-shadow:0 4px 20px rgba(0,0,0,.92);opacity:0;pointer-events:none;transition:all .3s;}
+#rmb.visible{opacity:1;pointer-events:auto;}
+#rmb:hover{border-color:var(--gold);}
+
+/* ══ YEUX FERMÉS ════════════════════════════════════════════ */
+#eyes-overlay{
+  position:fixed;inset:0;z-index:800;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(2,1,6,.94);
+  opacity:0;pointer-events:none;
+  transition:opacity .7s ease;
+  gap:1.8rem;
+}
+#eyes-overlay.visible{opacity:1;}
+#eyes-overlay .eyes-txt{
+  font-family:'Cinzel Decorative',serif;
+  font-size:.85rem;letter-spacing:4px;
+  color:rgba(120,95,180,.65);
+  text-transform:uppercase;
+  animation:eyesPulse 3.5s ease-in-out infinite;
+}
+@keyframes eyesPulse{0%,100%{opacity:.35}50%{opacity:.9}}
+
+/* Animation paupière : l'ellipse supérieure descend vers le centre */
+@keyframes lidClose{
+  0%,25%   { ry: 0px; }
+  45%,65%  { ry: 20px; }
+  85%,100% { ry: 0px; }
+}
+.lid-top { animation: lidClose 4s ease-in-out infinite; }
+.lid-bot { animation: lidClose 4s ease-in-out infinite; transform: scaleY(-1); }
+
+/* ══ PHASE OVERLAY ══════════════════════════════════════════ */
+.pov{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;gap:.8rem;}
+.pov.show{animation:povFlash 3s ease forwards;}
+@keyframes povFlash{0%{opacity:0}15%{opacity:1}76%{opacity:1}100%{opacity:0}}
+.night-ov{background:radial-gradient(ellipse,rgba(4,2,18,.98),rgba(0,0,6,.99));}
+.day-ov{background:radial-gradient(ellipse,rgba(22,9,2,.97),rgba(6,3,0,.99));}
+.pov-title{font-family:'UnifrakturMaguntia',cursive;font-size:4rem;text-align:center;animation:textUp 3s ease forwards;}
+.pov-sub{font-size:1rem;font-style:italic;text-align:center;animation:textUp 3s .08s ease forwards;opacity:0;}
+.night-ov .pov-title{color:#8070c0;text-shadow:0 0 50px rgba(70,40,160,.7);}
+.night-ov .pov-sub{color:#5850a0;}
+.day-ov .pov-title{color:#c07028;text-shadow:0 0 50px rgba(170,85,18,.7);}
+.day-ov .pov-sub{color:#906028;}
+@keyframes textUp{0%{opacity:0;transform:translateY(22px)}25%{opacity:1;transform:translateY(0)}76%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+
+/* ══ MODAL RÈGLES ══════════════════════════════════════════ */
+#rov{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.88);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s;}
+#rov.vis{opacity:1;pointer-events:auto;}
+.rmod{background:linear-gradient(160deg,rgba(13,9,3,.99),rgba(7,5,1,.99));border:1px solid rgba(154,120,32,.3);padding:2rem 2.2rem;max-width:540px;width:90%;max-height:84vh;overflow-y:auto;position:relative;transform:translateY(22px) scale(.96);transition:transform .4s cubic-bezier(.34,1.15,.64,1);box-shadow:0 28px 90px rgba(0,0,0,.98);}
+.rmod::-webkit-scrollbar{width:2px;}.rmod::-webkit-scrollbar-thumb{background:rgba(154,120,32,.28);}
+#rov.vis .rmod{transform:translateY(0) scale(1);}
+.rmod::before{content:'';position:absolute;top:0;left:15%;right:15%;height:2px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);}
+.rmod h2{font-family:'UnifrakturMaguntia',cursive;font-size:2rem;color:var(--gold2);text-align:center;margin-bottom:.15rem;}
+.rmod .rsub{font-style:italic;color:var(--silver);font-size:.88rem;text-align:center;margin-bottom:1.5rem;}
+.rsec{margin-bottom:1.2rem;}
+.rsec h3{font-family:'Cinzel Decorative',serif;font-size:.68rem;letter-spacing:2px;color:var(--gold);opacity:.82;margin-bottom:.5rem;padding-bottom:.3rem;border-bottom:1px solid rgba(154,120,32,.12);}
+.rsec p{font-size:.96rem;line-height:1.68;color:var(--parch);}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.5rem;}
+.rpill{display:flex;align-items:center;gap:.5rem;padding:.42rem .7rem;background:rgba(154,120,32,.04);border:1px solid rgba(154,120,32,.12);font-size:.86rem;color:var(--parch2);}
+.rclose{position:absolute;top:.9rem;right:.9rem;background:transparent;border:1px solid rgba(154,120,32,.22);color:var(--silver2);font-family:'IM Fell English',serif;font-size:.78rem;padding:.25rem .62rem;cursor:pointer;transition:all .2s;}
+.rclose:hover{border-color:var(--gold);color:var(--gold2);}
+
+@media(max-width:860px){
+  #screen-game{grid-template-columns:1fr;grid-template-rows:112px 1fr 195px;height:auto;min-height:100vh;}
+  .pleft{flex-direction:row;border-right:none;border-bottom:1px solid rgba(154,120,32,.1);}
+  .pscroll{display:flex;gap:.4rem;overflow-x:auto;overflow-y:hidden;padding:.4rem;}
+  .pright{border-left:none;border-top:1px solid rgba(154,120,32,.1);}
+  #rcw{left:8px;bottom:205px;}#rmb{left:8px;bottom:16px;}
+  .moon,.sun{top:10px;right:10px;}
+  #popup-stack{width:250px;top:10px;right:10px;}
+}
+</style>
+</head>
+<body class="theme-night">
+
+<canvas id="stars"></canvas>
+<div class="vignette"></div>
+
+<!-- LUNE -->
+<div class="moon">
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+  <circle cx="40" cy="40" r="36" fill="none" stroke="#c49a28" stroke-width=".7" opacity=".5"/>
+  <circle cx="40" cy="40" r="28" fill="#b88e20" opacity=".18"/>
+  <path d="M40,14 A26,26 0 1,0 54,64 A20,20 0 0,1 40,14 Z" fill="#d4a830" opacity=".22"/>
+  <circle cx="32" cy="33" r="3.5" stroke="#8a6c14" stroke-width=".7" fill="none" opacity=".45"/>
+  <circle cx="48" cy="44" r="2.8" stroke="#8a6c14" stroke-width=".7" fill="none" opacity=".38"/>
+  <line x1="40" y1="2" x2="40" y2="9" stroke="#c49a28" stroke-width=".7" opacity=".4"/>
+  <line x1="40" y1="71" x2="40" y2="78" stroke="#c49a28" stroke-width=".7" opacity=".4"/>
+  <line x1="2" y1="40" x2="9" y2="40" stroke="#c49a28" stroke-width=".7" opacity=".4"/>
+  <line x1="71" y1="40" x2="78" y2="40" stroke="#c49a28" stroke-width=".7" opacity=".4"/>
+</svg>
+</div>
+
+<!-- SOLEIL -->
+<div class="sun">
+<svg width="96" height="96" viewBox="0 0 96 96" fill="none">
+  <circle cx="48" cy="48" r="20" fill="#c07828" opacity=".6"/>
+  <circle cx="48" cy="48" r="14" fill="#e8b040" opacity=".4"/>
+  <!-- rayons -->
+  <line x1="48" y1="4" x2="48" y2="16" stroke="#c49a28" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  <line x1="48" y1="80" x2="48" y2="92" stroke="#c49a28" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  <line x1="4" y1="48" x2="16" y2="48" stroke="#c49a28" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  <line x1="80" y1="48" x2="92" y2="48" stroke="#c49a28" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  <line x1="16" y1="16" x2="24" y2="24" stroke="#c49a28" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <line x1="72" y1="72" x2="80" y2="80" stroke="#c49a28" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <line x1="80" y1="16" x2="72" y2="24" stroke="#c49a28" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <line x1="16" y1="80" x2="24" y2="72" stroke="#c49a28" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+</svg>
+</div>
+
+<!-- FORÊT -->
+<svg class="forest" viewBox="0 0 1440 170" preserveAspectRatio="none">
+  <path d="M0,170 L0,105 L22,65 L44,105 L44,52 L70,8 L96,52 L96,85 L125,55 L152,16 L178,55 L178,82 L210,44 L238,2 L265,44 L265,72 L298,36 L325,78 L325,98 L355,60 L385,18 L415,60 L415,88 L450,48 L482,10 L514,48 L514,78 L550,40 L584,6 L618,40 L618,68 L655,32 L688,72 L688,92 L724,55 L758,18 L792,55 L792,84 L830,46 L862,10 L895,46 L895,75 L935,38 L968,80 L968,100 L1005,62 L1040,24 L1075,62 L1075,90 L1115,52 L1148,14 L1182,52 L1182,80 L1225,42 L1260,84 L1295,50 L1332,94 L1440,68 L1440,170 Z" fill="#04020a" opacity=".96"/>
+  <path d="M0,170 L0,118 L18,90 L36,118 L36,82 L58,50 L80,82 L80,100 L108,72 L132,40 L158,72 L158,90 L190,60 L218,28 L246,60 L246,82 L282,52 L312,88 L312,108 L348,70 L380,35 L414,70 L414,95 L454,58 L490,24 L528,58 L528,84 L570,48 L610,16 L650,48 L650,74 L695,42 L738,82 L738,102 L785,64 L830,28 L876,64 L876,92 L928,55 L978,20 L1030,55 L1030,82 L1088,46 L1142,12 L1196,46 L1196,74 L1258,40 L1318,78 L1440,52 L1440,170 Z" fill="#070510" opacity=".7"/>
+</svg>
+
+<!-- YEUX FERMÉS -->
+<div id="eyes-overlay">
+  <!--
+    Technique : deux ellipses "paupières" (lid-top et lid-bot) dont le ry
+    est animé de 0 (invisible, fine ligne) à 20 (recouvre l'iris).
+    Elles sont clippées dans le contour de l'œil.
+    SMIL anime l'attribut ry directement — fonctionne dans tous les navigateurs modernes.
+  -->
+  <svg width="180" height="70" viewBox="0 0 180 70" style="overflow:visible">
+    <defs>
+      <clipPath id="cl"><ellipse cx="38" cy="35" rx="30" ry="22"/></clipPath>
+      <clipPath id="cr"><ellipse cx="142" cy="35" rx="30" ry="22"/></clipPath>
+    </defs>
+
+    <!-- OEIL GAUCHE -->
+    <ellipse cx="38" cy="35" rx="30" ry="22" fill="none" stroke="rgba(140,110,210,.55)" stroke-width="1.4"/>
+    <!-- iris -->
+    <g clip-path="url(#cl)">
+      <ellipse cx="38" cy="35" rx="13" ry="13" fill="rgba(55,35,110,.75)"/>
+      <ellipse cx="38" cy="35" rx="7" ry="7" fill="rgba(10,6,28,.95)"/>
+      <ellipse cx="34" cy="31" rx="3" ry="3" fill="rgba(210,195,255,.18)"/>
+    </g>
+    <!-- paupière sup -->
+    <ellipse clip-path="url(#cl)" cx="38" cy="35" rx="32" fill="rgba(6,3,14,.97)" stroke="none">
+      <animate attributeName="ry" values="0;0;22;22;0;0" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.2;.42;.58;.8;1" keySplines=".4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1"/>
+      <animate attributeName="cy" values="13;13;35;35;13;13" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.2;.42;.58;.8;1" keySplines=".4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1"/>
+    </ellipse>
+    <!-- paupière inf -->
+    <ellipse clip-path="url(#cl)" cx="38" cy="35" rx="32" fill="rgba(6,3,14,.97)" stroke="none">
+      <animate attributeName="ry" values="0;0;22;22;0;0" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.2;.42;.58;.8;1" keySplines=".4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1"/>
+      <animate attributeName="cy" values="57;57;35;35;57;57" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.2;.42;.58;.8;1" keySplines=".4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1"/>
+    </ellipse>
+    <!-- cils haut -->
+    <line x1="12" y1="25" x2="8" y2="18" stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="24" y1="15" x2="22" y2="9"  stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="38" y1="13" x2="38" y2="7"  stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="52" y1="15" x2="54" y2="9"  stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="64" y1="25" x2="68" y2="18" stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- OEIL DROIT -->
+    <ellipse cx="142" cy="35" rx="30" ry="22" fill="none" stroke="rgba(140,110,210,.55)" stroke-width="1.4"/>
+    <g clip-path="url(#cr)">
+      <ellipse cx="142" cy="35" rx="13" ry="13" fill="rgba(55,35,110,.75)"/>
+      <ellipse cx="142" cy="35" rx="7" ry="7" fill="rgba(10,6,28,.95)"/>
+      <ellipse cx="138" cy="31" rx="3" ry="3" fill="rgba(210,195,255,.18)"/>
+    </g>
+    <ellipse clip-path="url(#cr)" cx="142" cy="35" rx="32" fill="rgba(6,3,14,.97)" stroke="none">
+      <animate attributeName="ry" values="0;0;22;22;0;0" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.2;.42;.58;.8;1" keySplines=".4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1"/>
+      <animate attributeName="cy" values="13;13;35;35;13;13" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.2;.42;.58;.8;1" keySplines=".4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1"/>
+    </ellipse>
+    <ellipse clip-path="url(#cr)" cx="142" cy="35" rx="32" fill="rgba(6,3,14,.97)" stroke="none">
+      <animate attributeName="ry" values="0;0;22;22;0;0" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.2;.42;.58;.8;1" keySplines=".4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1"/>
+      <animate attributeName="cy" values="57;57;35;35;57;57" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.2;.42;.58;.8;1" keySplines=".4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1;.4,0,.2,1"/>
+    </ellipse>
+    <line x1="116" y1="25" x2="112" y2="18" stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="128" y1="15" x2="126" y2="9"  stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="142" y1="13" x2="142" y2="7"  stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="156" y1="15" x2="158" y2="9"  stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="168" y1="25" x2="172" y2="18" stroke="rgba(140,110,200,.45)" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>
+  <div class="eyes-txt">Fermez les yeux...</div>
+</div>
+
+<!-- PHASE OVERLAY -->
+<div class="pov" id="pov"><div class="pov-title" id="pov-title"></div><div class="pov-sub" id="pov-sub"></div></div>
+
+<!-- RÈGLES -->
+<div id="rov">
+<div class="rmod">
+  <button class="rclose" onclick="closeRules()">Fermer</button>
+  <h2>Loups-Garous</h2>
+  <div class="rsub">de Thiercelieux — Règles du jeu</div>
+  <div class="rsec">
+    <h3>Objectif des camps</h3>
+    <p><strong style="color:#e09090">Loups-Garous</strong> — Éliminez les villageois jusqu'à être majoritaires.<br>
+    <strong style="color:#90d898">Villageois</strong> — Identifiez et éliminez tous les loups avant qu'il soit trop tard.<br>
+    <strong style="color:#e090b8">Amoureux</strong> — Survivez ensemble jusqu'à ce que tous les autres périssent.</p>
+  </div>
+  <div class="rsec">
+    <h3>La Nuit</h3>
+    <p>Chaque rôle spécial agit dans l'ombre dans cet ordre :<br><em>Tour 1 : Cupidon → Loups → Voyante → Sorcière<br>Nuits suivantes : Loups → Voyante → Sorcière</em><br>Quand ce n'est pas votre tour, <strong>fermez les yeux</strong> et attendez.</p>
+  </div>
+  <div class="rsec">
+    <h3>Le Jour</h3>
+    <p>La victime est annoncée. Tout le monde débat, accuse, se défend. Puis chacun vote — le plus voté est éliminé. En cas d'égalité, personne ne meurt.</p>
+  </div>
+  <div class="rsec">
+    <h3>Les Rôles</h3>
+    <div class="rgrid">
+      <div class="rpill"><svg width="13" height="13" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="5.5" stroke="#9a7820" stroke-width=".8" fill="none"/></svg>Villageois</div>
+      <div class="rpill"><svg width="13" height="13" viewBox="0 0 13 13"><path d="M6.5,1 L8.5,5 L12.5,5 L9.5,7.5 L10.5,11.5 L6.5,9.5 L2.5,11.5 L3.5,7.5 L.5,5 L4.5,5 Z" stroke="#a01818" stroke-width=".8" fill="none"/></svg>Loup-Garou</div>
+      <div class="rpill"><svg width="13" height="13" viewBox="0 0 13 13"><ellipse cx="6.5" cy="6.5" rx="5" ry="3" stroke="#3050a0" stroke-width=".8" fill="none"/><circle cx="6.5" cy="6.5" r="2" fill="#3050a0" opacity=".5"/></svg>Voyante</div>
+      <div class="rpill"><svg width="13" height="13" viewBox="0 0 13 13"><path d="M4,2 L5.5,2 L6.5,5 L7.5,2 L9,2 L8,7 L10,12 L6.5,10 L3,12 L5,7 Z" stroke="#186040" stroke-width=".8" fill="none"/></svg>Sorcière</div>
+      <div class="rpill"><svg width="13" height="13" viewBox="0 0 13 13"><rect x="1" y="5" width="9" height="4" stroke="#807028" stroke-width=".8" fill="none"/><line x1="10" y1="7" x2="13" y2="7" stroke="#807028" stroke-width="1.4"/></svg>Chasseur</div>
+      <div class="rpill"><svg width="13" height="13" viewBox="0 0 13 13"><path d="M6.5,2 Q9,4.5 9,7 Q9,10 6.5,11.5 Q4,10 4,7 Q4,4.5 6.5,2" stroke="#902858" stroke-width=".8" fill="none"/></svg>Cupidon</div>
+      <div class="rpill"><svg width="13" height="13" viewBox="0 0 13 13"><circle cx="6.5" cy="4.5" r="2.8" stroke="#705090" stroke-width=".8" fill="none"/><path d="M2.5,12 Q2.5,8 6.5,8 Q10.5,8 10.5,12" stroke="#705090" stroke-width=".8" fill="none"/></svg>Petite Fille</div>
+    </div>
+  </div>
+  <button class="btn btn-scroll" onclick="closeRules()" style="margin-top:.6rem">Entrer dans le village</button>
+</div>
+</div>
+
+<!-- LOBBY -->
+<div id="screen-lobby">
+  <svg class="sigil" width="88" height="88" viewBox="0 0 88 88" fill="none">
+    <circle cx="44" cy="44" r="41" stroke="#8a1010" stroke-width=".8" opacity=".55"/>
+    <circle cx="44" cy="44" r="36" stroke="#8a1010" stroke-width=".5" opacity=".3"/>
+    <path d="M27,58 L21,34 L31,27 L35,37 L44,29 L53,37 L57,27 L67,34 L61,58 L54,51 L49,57 L44,49 L39,57 L34,51 Z" stroke="#a01818" stroke-width="1.4" fill="none" stroke-linejoin="round"/>
+    <circle cx="36" cy="43" r="1.8" fill="#a01818" opacity=".75"/>
+    <circle cx="52" cy="43" r="1.8" fill="#a01818" opacity=".75"/>
+    <path d="M40,51 Q44,54.5 48,51" stroke="#a01818" stroke-width=".9" fill="none"/>
+  </svg>
+  <div class="game-title">Loups-Garous</div>
+  <div class="game-subtitle">de Thiercelieux</div>
+  <div class="lobby-card">
+    <div class="crn crn-tl"></div><div class="crn crn-tr"></div>
+    <div class="crn crn-bl"></div><div class="crn crn-br"></div>
+    <div class="card-hed">Entrer dans le village</div>
+    <input type="text" id="input-name" placeholder="Votre nom, voyageur..." maxlength="20"/>
+    <button class="btn btn-scroll" onclick="createRoom()">Fonder un village</button>
+    <div class="orn">ou</div>
+    <input type="text" id="input-code" placeholder="Code du village..." maxlength="5" style="text-transform:uppercase;letter-spacing:5px"/>
+    <button class="btn btn-ghost" onclick="joinRoom()">Rejoindre</button>
+  </div>
+</div>
+
+<!-- WAITING -->
+<div id="screen-waiting">
+  <svg class="sigil" width="70" height="70" viewBox="0 0 88 88" fill="none" style="margin-bottom:1.4rem">
+    <circle cx="44" cy="44" r="41" stroke="#8a1010" stroke-width=".8" opacity=".55"/>
+    <path d="M27,58 L21,34 L31,27 L35,37 L44,29 L53,37 L57,27 L67,34 L61,58 L54,51 L49,57 L44,49 L39,57 L34,51 Z" stroke="#a01818" stroke-width="1.4" fill="none"/>
+    <circle cx="36" cy="43" r="1.8" fill="#a01818" opacity=".75"/>
+    <circle cx="52" cy="43" r="1.8" fill="#a01818" opacity=".75"/>
+  </svg>
+  <div class="code-lbl">Parchemin d'invitation</div>
+  <div class="code-disp" id="display-code">-----</div>
+  <div class="code-hint">Transmettez ce code à vos compagnons...</div>
+  <button class="btn btn-copy" id="btn-copy" onclick="copyCode()" style="width:220px;margin-bottom:1.5rem">📋 Copier le code</button>
+  <div class="players-wait" id="waiting-players"></div>
+  <button class="btn btn-scroll" id="btn-start" onclick="startGame()" style="width:270px;display:none">Lancer la partie</button>
+  <div id="waiting-info" style="color:var(--silver);font-size:.92rem;font-style:italic;margin-top:.5rem">En attente du chef du village...</div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game">
+  <div class="pleft">
+    <div class="phead">
+      <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.2" stroke="#9a7820" stroke-width=".7" fill="none"/></svg>
+      <span class="plbl">Joueurs</span>
+    </div>
+    <div class="pscroll" id="players-list"></div>
+  </div>
+
+  <div class="pcenter">
+    <div class="phase-bar" id="phase-header">
+      <div class="ph-ico" id="ph-ico">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M19,13 A7,7 0 1,1 13,6 A5.5,5.5 0 0,0 19,13 Z" stroke="#8070b8" stroke-width="1.1" fill="none"/></svg>
+      </div>
+      <div>
+        <div class="ph-title" id="ph-title">Le village s'éveille...</div>
+        <div class="ph-sub" id="ph-sub"></div>
+      </div>
+      <button class="rules-btn" onclick="openRules()">Règles</button>
+    </div>
+    <div class="village-area"><div id="player-cards"></div></div>
+    <div class="chat-bar">
+      <input type="text" id="chat-input" placeholder="Parlez au village... (jour seulement)" maxlength="200" onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button class="btn btn-ghost" onclick="sendChat()" style="white-space:nowrap">Envoyer</button>
+    </div>
+  </div>
+
+  <div class="pright">
+    <div class="act-sec">
+      <span class="plbl" style="display:block;margin-bottom:.8rem">Actions</span>
+      <div id="action-area"><div class="no-act">Nulle action requise<br>pour l'heure...</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="popup-stack"></div>
+
+<div id="rcw">
+  <div class="rci">
+    <div class="rcrn rctlc"></div><div class="rcrn rctrc"></div>
+    <div class="rcrn rcblc"></div><div class="rcrn rcbrc"></div>
+    <div class="rc-x" onclick="hideRoleCard()">✕</div>
+    <div class="rc-ico" id="rc-ico">
+      <svg width="36" height="36" viewBox="0 0 38 38"><circle cx="19" cy="19" r="17" stroke="#9a7820" stroke-width=".7" fill="none" opacity=".5"/><text x="19" y="25.5" text-anchor="middle" fill="#9a7820" font-size="16" font-family="serif">?</text></svg>
+    </div>
+    <div class="rc-lbl">Votre rôle</div>
+    <div class="rc-name" id="rc-name">Inconnu</div>
+    <div class="rc-flav" id="rc-flav">La nuit révèle les secrets...</div>
+    <div id="rc-lov" style="display:none" class="rc-lov">Amoureux(se)</div>
+  </div>
+</div>
+<div id="rmb" onclick="showRoleCard()">
+  <svg id="rmb-ico" width="22" height="22" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" stroke="#9a7820" stroke-width=".9" fill="none"/><text x="18" y="24" text-anchor="middle" fill="#9a7820" font-size="14" font-family="serif">?</text></svg>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const cv=document.getElementById('stars'),cx2=cv.getContext('2d');
+function rsz(){cv.width=innerWidth;cv.height=innerHeight;}rsz();addEventListener('resize',rsz);
+const st=Array.from({length:180},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight*.75,r:Math.random()*1.1+.2,sp:Math.random()*.4+.07,ph:Math.random()*Math.PI*2}));
+function dSt(t){cx2.clearRect(0,0,cv.width,cv.height);st.forEach(s=>{const a=.25+.45*Math.sin(s.ph+t*s.sp*.001);cx2.beginPath();cx2.arc(s.x,s.y,s.r,0,Math.PI*2);cx2.fillStyle=`rgba(215,195,155,${a})`;cx2.fill();});requestAnimationFrame(dSt);}
+requestAnimationFrame(dSt);
+
+function setTheme(p){document.body.classList.remove('theme-night','theme-day');document.body.classList.add(p==='day'?'theme-day':'theme-night');}
+function showPhaseTransition(type,title,sub){const o=document.getElementById('pov');document.getElementById('pov-title').textContent=title;document.getElementById('pov-sub').textContent=sub||'';o.className=`pov ${type}-ov show`;setTimeout(()=>{o.className='pov';},3200);}
+function showEyes(v){document.getElementById('eyes-overlay').classList.toggle('visible',v);}
+function openRules(){document.getElementById('rov').classList.add('vis');}
+function closeRules(){document.getElementById('rov').classList.remove('vis');}
+function showRoleCard(){document.getElementById('rcw').className='visible';document.getElementById('rmb').className='';}
+function hideRoleCard(){document.getElementById('rcw').className='hid';setTimeout(()=>{document.getElementById('rmb').className='visible';},500);}
+function copyCode(){
+  const code=document.getElementById('display-code').textContent;
+  navigator.clipboard.writeText(code).then(()=>{
+    const btn=document.getElementById('btn-copy');
+    btn.textContent='✓ Code copié !';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 Copier le code';btn.classList.remove('copied');},2500);
+  }).catch(()=>{
+    // fallback
+    const el=document.createElement('textarea');el.value=code;document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);
+    const btn=document.getElementById('btn-copy');btn.textContent='✓ Copié !';setTimeout(()=>{btn.textContent='📋 Copier le code';},2500);
+  });
+}
+</script>
+<script src="/game.js"></script>
+
+<!-- ── BETA POPUP ──────────────────────────────────────────── -->
+<div id="beta-overlay" style="
+  position:fixed;inset:0;z-index:9999;
+  background:rgba(4,2,10,.82);
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+">
+  <div style="
+    background:linear-gradient(160deg,#100a04,#08050a);
+    border:1px solid rgba(196,154,40,.45);
+    max-width:420px;width:90%;padding:2.2rem 2rem;
+    position:relative;text-align:center;
+    box-shadow:0 0 60px rgba(0,0,0,.7), inset 0 0 30px rgba(196,154,40,.03);
+  ">
+    <!-- Coins décoratifs -->
+    <span style="position:absolute;top:8px;left:8px;color:rgba(196,154,40,.4);font-size:.9rem;line-height:1">✦</span>
+    <span style="position:absolute;top:8px;right:8px;color:rgba(196,154,40,.4);font-size:.9rem;line-height:1">✦</span>
+    <span style="position:absolute;bottom:8px;left:8px;color:rgba(196,154,40,.4);font-size:.9rem;line-height:1">✦</span>
+    <span style="position:absolute;bottom:8px;right:8px;color:rgba(196,154,40,.4);font-size:.9rem;line-height:1">✦</span>
+    <!-- Ligne décorative haut -->
+    <div style="position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,rgba(196,154,40,.5),transparent)"></div>
+
+    <!-- Icône -->
+    <div style="font-size:1.6rem;margin-bottom:.8rem;opacity:.75">⚗</div>
+
+    <!-- Titre -->
+    <div style="
+      font-family:'Cinzel Decorative',serif;
+      font-size:.85rem;letter-spacing:3px;
+      color:#c49a28;text-transform:uppercase;
+      margin-bottom:1.2rem;
+    ">Version Bêta</div>
+
+    <!-- Texte -->
+    <p style="
+      font-family:'IM Fell English',serif;
+      font-size:.92rem;line-height:1.65;
+      color:#c8b880;margin-bottom:.7rem;
+    ">
+      Ce jeu est en cours de développement.<br>
+      Des bugs peuvent survenir et certaines fonctionnalités sont incomplètes.
+    </p>
+    <p style="
+      font-family:'IM Fell English',serif;font-style:italic;
+      font-size:.82rem;color:rgba(160,144,128,.7);
+      margin-bottom:1.6rem;line-height:1.5;
+    ">
+      Les icônes de rôle sont provisoires<br>et seront retravaillées prochainement.
+    </p>
+
+    <!-- Bouton -->
+    <button onclick="document.getElementById('beta-overlay').style.display='none'" style="
+      font-family:'Cinzel Decorative',serif;
+      font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+      background:none;border:1px solid rgba(196,154,40,.5);
+      color:#c49a28;padding:.65rem 2rem;cursor:pointer;
+      transition:border-color .2s,color .2s,background .2s;
+    "
+    onmouseover="this.style.borderColor='rgba(196,154,40,.9)';this.style.background='rgba(196,154,40,.08)'"
+    onmouseout="this.style.borderColor='rgba(196,154,40,.5)';this.style.background='none'"
+    >
+      Entrer dans le village
+    </button>
+  </div>
+</div>
+</body>
+</html>
